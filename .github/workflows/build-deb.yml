@@ -1,0 +1,206 @@
+name: Build Debian Packages (.deb)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Desktop environment / shell to build"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - cheip-shell
+          - ztmetro
+          - penumbra-env
+          - synshell
+          - meowshell
+      debian_suite:
+        description: "Target Debian suite"
+        required: true
+        default: "trixie"
+        type: choice
+        options:
+          - trixie
+          - bookworm
+          - sid
+      arch:
+        description: "Target architecture"
+        required: true
+        default: "amd64"
+        type: choice
+        options:
+          - amd64
+          - arm64
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  DEBIAN_FRONTEND: noninteractive
+
+jobs:
+  build-cheip-shell:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'cheip-shell' }}
+    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    container:
+      image: debian:${{ inputs.debian_suite || 'trixie' }}
+    steps:
+      - name: Checkout builder repo
+        uses: actions/checkout@v4
+
+      - name: Install Debian build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates curl git gcc g++ pkg-config dpkg-dev file \
+            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+            libfontconfig1-dev libxkbcommon-dev libudev-dev \
+            libinput-dev libgbm-dev libdrm-dev libegl-dev libgles-dev \
+            libseat-dev
+
+      - name: Build cheip-shell .deb
+        run: OUT_DIR="${{ github.workspace }}/dist" ./scripts/build-cheip-shell.sh
+
+      - name: Upload cheip-shell .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: cheip-shell-${{ inputs.arch || 'amd64' }}
+          path: dist/*.deb
+
+  build-ztmetro:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ztmetro' }}
+    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    container:
+      image: debian:${{ inputs.debian_suite || 'trixie' }}
+    steps:
+      - name: Checkout builder repo
+        uses: actions/checkout@v4
+
+      - name: Install Debian build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates curl git gcc g++ make meson ninja-build pkg-config dpkg-dev file \
+            wayland-protocols libwayland-dev libxkbcommon-dev libcairo2-dev \
+            libpango1.0-dev librsvg2-dev libgdk-pixbuf-2.0-dev libpixman-1-dev \
+            libdrm-dev libegl-dev libgles-dev libgbm-dev libinput-dev libudev-dev \
+            libseat-dev libdisplay-info-dev libliftoff-dev liblcms2-dev hwdata \
+            libpulse-dev libsystemd-dev libpolkit-agent-1-dev libgio-2.0-dev \
+            libjson-c-dev libcryptsetup-dev libssl-dev zlib1g-dev \
+            glslang-tools xwayland
+
+      - name: Build ztmetro .deb
+        run: OUT_DIR="${{ github.workspace }}/dist" ./scripts/build-ztmetro.sh
+
+      - name: Upload ztmetro .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: ztmetro-${{ inputs.arch || 'amd64' }}
+          path: dist/*.deb
+
+  build-penumbra-env:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'penumbra-env' }}
+    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    container:
+      image: debian:${{ inputs.debian_suite || 'trixie' }}
+    steps:
+      - name: Checkout builder repo
+        uses: actions/checkout@v4
+
+      - name: Install Debian build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates curl git gcc g++ pkg-config dpkg-dev file \
+            libwayland-dev libxkbcommon-dev libudev-dev libinput-dev \
+            libgbm-dev libdrm-dev libegl-dev libgles-dev libseat-dev \
+            libfontconfig1-dev libdbus-1-dev
+
+      - name: Build penumbra-env .deb
+        run: OUT_DIR="${{ github.workspace }}/dist" ./scripts/build-penumbra.sh
+
+      - name: Upload penumbra-env .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: penumbra-env-${{ inputs.arch || 'amd64' }}
+          path: dist/*.deb
+
+  build-synshell:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'synshell' }}
+    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    container:
+      image: debian:${{ inputs.debian_suite || 'trixie' }}
+    steps:
+      - name: Checkout builder repo
+        uses: actions/checkout@v4
+
+      - name: Install Debian build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates curl git gcc g++ pkg-config dpkg-dev file \
+            libwayland-dev libxkbcommon-dev libudev-dev libinput-dev \
+            libgbm-dev libdrm-dev libegl-dev libgles-dev libseat-dev \
+            libfontconfig1-dev libpam0g-dev libpipewire-0.3-dev \
+            libdbus-1-dev libsqlite3-dev clang
+
+      - name: Build synshell .deb
+        run: OUT_DIR="${{ github.workspace }}/dist" ./scripts/build-synshell.sh
+
+      - name: Upload synshell .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: synshell-${{ inputs.arch || 'amd64' }}
+          path: dist/*.deb
+
+  build-meowshell:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'meowshell' }}
+    runs-on: ubuntu-latest
+    container:
+      image: debian:${{ inputs.debian_suite || 'trixie' }}
+    steps:
+      - name: Checkout builder repo
+        uses: actions/checkout@v4
+
+      - name: Install Debian build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates git make dpkg-dev
+
+      - name: Build meowshell .deb
+        run: OUT_DIR="${{ github.workspace }}/dist" ./scripts/build-meowshell.sh
+
+      - name: Upload meowshell .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: meowshell-all
+          path: dist/*.deb
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs:
+      - build-cheip-shell
+      - build-ztmetro
+      - build-penumbra-env
+      - build-synshell
+      - build-meowshell
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all .deb artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*.deb
