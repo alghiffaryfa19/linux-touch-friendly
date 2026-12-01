@@ -18,9 +18,12 @@ cd "${WORK_DIR}/src"
 ensure_rust_toolchain
 
 # Qt < 6.9 (e.g. Debian Trixie's Qt 6.8) does not support TS_OUTPUT_DIRECTORY /
-# TS_FILE_BASE in qt_add_translations(); convert those blocks to TS_FILES.
+# TS_FILE_BASE in qt_add_translations(), and rejects `boolean` as a JS identifier.
 QT_VER=$(pkg-config --modversion Qt6Core 2>/dev/null || echo "0.0.0")
 if dpkg --compare-versions "${QT_VER}" lt "6.9.0"; then
+    if [[ -f shell/qml/components/FilePickerSheet.qml ]]; then
+        sed -i 's/\bconst boolean =/const isBoolean =/g; s/\bboolean &&/isBoolean \&\&/g' shell/qml/components/FilePickerSheet.qml
+    fi
     echo "Detected Qt ${QT_VER} (< 6.9); patching qt_add_translations() TS_OUTPUT_DIRECTORY -> TS_FILES"
     python3 - <<'PY'
 import glob, os, re

@@ -164,7 +164,7 @@ jobs:
             libpam0g-dev libpipewire-0.3-dev libspa-0.2-dev libasound2-dev \
             libavutil-dev libavcodec-dev libavformat-dev libavfilter-dev \
             libavdevice-dev libswscale-dev libswresample-dev \
-            libdbus-1-dev libsqlite3-dev libzstd-dev libssl-dev libfuse3-dev clang libclang-dev
+            libdbus-1-dev libsqlite3-dev libzstd-dev libssl-dev libfuse3-dev libarchive-dev clang libclang-dev
 
       - name: Build synshell .deb
         run: OUT_DIR="${{ github.workspace }}/dist" ./scripts/build-synshell.sh
