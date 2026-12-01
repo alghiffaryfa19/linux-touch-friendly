@@ -12,6 +12,7 @@ This repository provides an automated **GitHub Actions builder** to package touc
 | **synshell** | <img src="https://raw.githubusercontent.com/VitaminDB/synshell/master/docs/screenshots/desktop.png" width="220" alt="synshell"> | Multi-form-factor Wayland desktop environment and shell (desktop, phone, and game mode) with compositor, panels, dock, launcher, on-screen keyboard, and 30+ integrated apps. | **Both** *(Desktop/Tablet & `synmobile-shell` for Phone)* | Rust, Smithay (`0.7`), `syngui` (custom retained-mode GUI framework) | [VitaminDB/synshell](https://github.com/VitaminDB/synshell) | `GPL-3.0-only` *(commercial license also available)* |
 | **MeowShell (`MeowShell_Mobile`)** | *Not available in repo* | Android-like mobile shell layer on top of KDE Plasma/KWin (launcher, app drawer, status bar + quick settings shade, touch navigation gestures, and hardware key daemon). | **Phone** | Python, PySide6, QML, Kirigami, `layer-shell-qt`, KWin (`kwin_wayland`) | [MeowArch-open/MeowShell_Mobile](https://github.com/MeowArch-open/MeowShell_Mobile) | `GPL-3.0-or-later` |
 | **Marathon Shell** | <img src="https://raw.githubusercontent.com/patrickjquinn/Marathon-Shell/main/screenshots/screen0.png" width="160" alt="Marathon Shell"> | Qt 6/QML Wayland compositor and mobile shell with first-party apps (Hub, task switcher, quick settings, lock screen, sandboxed app runner, and Deckard Android app integration). | **Phone** | C++ (Qt 6 / `QtWaylandCompositor`), QML (`Keel Silica`), Rust (`crates/`) | [patrickjquinn/Marathon-Shell](https://github.com/patrickjquinn/Marathon-Shell) | `Apache-2.0` |
+| **tablet-shell** | <img src="https://raw.githubusercontent.com/Vorsente/tablet-shell/main/docs/screenshots/en/tablet-home.jpg" width="220" alt="tablet-shell"> | iPadOS / Google Pixel Material Design tablet shell for KDE Plasma 6 featuring app grid, widgets, edge gestures, control center, custom Wayland on-screen keyboard, and automatic tablet/PC/dock mode switching. | **Tablet** *(auto-switches to PC/Dock mode with keyboard)* | C++ (Qt 6, KDE Frameworks 6, Wayland), QML, KDE Plasma 6 / KWin | [Vorsente/tablet-shell](https://github.com/Vorsente/tablet-shell) | `GPL-3.0` |
 
 ## Repository Structure
 
@@ -23,6 +24,7 @@ This repository provides an automated **GitHub Actions builder** to package touc
 - [`scripts/build-synshell.sh`](scripts/build-synshell.sh) — Builder for the `synshell` workspace and assets.
 - [`scripts/build-meowshell.sh`](scripts/build-meowshell.sh) — Builder for `meowshell` (`Architecture: all`).
 - [`scripts/build-marathon.sh`](scripts/build-marathon.sh) — Builder for `marathon-shell` (CMake/Qt6 + Rust crates).
+- [`scripts/build-tablet-shell.sh`](scripts/build-tablet-shell.sh) — Builder for `tablet-shell` (Qt6/KF6 + QML for KDE Plasma 6).
 
 ## Usage
 
@@ -31,8 +33,8 @@ This repository provides an automated **GitHub Actions builder** to package touc
 1. Open the **Actions** tab in your GitHub repository.
 2. Select the **Build Debian Packages (.deb)** workflow and click **Run workflow**.
 3. Configure the inputs:
-   - `target`: `all` or a specific package (`cheip-shell`, `ztmetro`, `penumbra-env`, `synshell`, `meowshell`, `marathon-shell`).
-   - `debian_suite`: `trixie` (recommended), `bookworm`, or `sid`.
+   - `target`: `all` or a specific package (`cheip-shell`, `ztmetro`, `penumbra-env`, `synshell`, `meowshell`, `marathon-shell`, `tablet-shell`).
+   - `debian_suite`: `trixie` (recommended), `forky`, `sid`, or `bookworm`.
    - `arch`: `amd64` or `arm64`.
 4. Download the generated `.deb` files from the **Artifacts** section once the run completes.
 5. Pushing a version tag (e.g. `v1.0.0`) automatically creates a **GitHub Release** with all `.deb` packages attached.
@@ -48,6 +50,7 @@ Ensure the required build dependencies are installed, then run the desired build
 ./scripts/build-synshell.sh
 ./scripts/build-meowshell.sh
 ./scripts/build-marathon.sh
+./scripts/build-tablet-shell.sh
 ```
 
 The resulting `.deb` packages will be saved in the `dist/` directory.

@@ -17,6 +17,45 @@ git clone --depth 1 --branch "${REPO_BRANCH}" --recurse-submodules --shallow-sub
 cd "${WORK_DIR}/src"
 ensure_rust_toolchain
 
+# Qt < 6.9 (e.g. Debian Trixie's Qt 6.8) does not support TS_OUTPUT_DIRECTORY /
+# TS_FILE_BASE in qt_add_translations(); convert those blocks to TS_FILES.
+QT_VER=$(pkg-config --modversion Qt6Core 2>/dev/null || echo "0.0.0")
+if dpkg --compare-versions "${QT_VER}" lt "6.9.0"; then
+    echo "Detected Qt ${QT_VER} (< 6.9); patching qt_add_translations() TS_OUTPUT_DIRECTORY -> TS_FILES"
+    python3 - <<'PY'
+import glob, os, re
+
+for root, _, files in os.walk("."):
+    if "CMakeLists.txt" not in files:
+        continue
+    path = os.path.join(root, "CMakeLists.txt")
+    text = open(path, encoding="utf-8").read()
+    if "TS_OUTPUT_DIRECTORY" not in text:
+        continue
+
+    def repl(m):
+        block = m.group(0)
+        dir_m = re.search(r"TS_OUTPUT_DIRECTORY\s+([^\s)]+)", block)
+        base_m = re.search(r"TS_FILE_BASE\s+([^\s)]+)", block)
+        if not dir_m:
+            return block
+        ts_dir = dir_m.group(1).replace("${CMAKE_SOURCE_DIR}", ".").replace("${CMAKE_CURRENT_SOURCE_DIR}", root)
+        base = base_m.group(1) if base_m else "*"
+        found = sorted(glob.glob(os.path.join(ts_dir, f"{base}_*.ts")))
+        cmake_ts = " ".join("${CMAKE_SOURCE_DIR}/" + os.path.relpath(f, ".") for f in found)
+        block = re.sub(r"\n\s*TS_OUTPUT_DIRECTORY\s+[^\s)]+", "", block)
+        block = re.sub(r"\n\s*TS_FILE_BASE\s+[^\s)]+", "", block)
+        if cmake_ts:
+            block = re.sub(r"(RESOURCE_PREFIX\b)", f"TS_FILES {cmake_ts}\n    \\1", block, count=1)
+        return block
+
+    new_text = re.sub(r"qt_add_translations\([^)]*\)", repl, text, flags=re.S)
+    if new_text != text:
+        open(path, "w", encoding="utf-8").write(new_text)
+        print(f"Patched {path}")
+PY
+fi
+
 PKG_VERSION=$(grep -m1 'project(MarathonOS VERSION' CMakeLists.txt | sed -E 's/.*VERSION ([0-9.]+).*/\1/' || echo "1.0.0")
 GIT_SHA=$(git rev-parse --short HEAD)
 FULL_VERSION="${PKG_VERSION}+git${GIT_SHA}"
