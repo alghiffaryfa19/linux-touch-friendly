@@ -27,6 +27,7 @@ if dpkg --compare-versions "${QT_VER}" lt "6.9.0"; then
     if [[ -f shell/qml/components/AccessDialog.qml ]]; then
         sed -i 's/\bproperty bool boolean:/property bool isBoolean:/g; s/\bchoice\.boolean\b/choice.isBoolean/g; s/\bboolean ?/isBoolean ?/g; s/!boolean\b/!isBoolean/g' shell/qml/components/AccessDialog.qml
     fi
+    find shell apps tools -type f \( -name '*.cpp' -o -name '*.h' \) -exec sed -i 's/\.flipped()/\.mirrored()/g' {} +
     echo "Detected Qt ${QT_VER} (< 6.9); patching qt_add_translations() TS_OUTPUT_DIRECTORY -> TS_FILES"
     python3 - <<'PY'
 import glob, os, re
