@@ -71,13 +71,14 @@ jobs:
             libseat-dev
 
       - name: Build cheip-shell .deb
-        run: OUT_DIR="${{ github.workspace }}/dist" ./scripts/build-cheip-shell.sh
+        run: OUT_DIR="$GITHUB_WORKSPACE/dist" ./scripts/build-cheip-shell.sh
 
       - name: Upload cheip-shell .deb
         uses: actions/upload-artifact@v4
         with:
           name: cheip-shell-${{ inputs.arch || 'arm64' }}
           path: dist/*.deb
+          if-no-files-found: error
 
   build-ztmetro:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ztmetro' }}
@@ -107,13 +108,14 @@ jobs:
             glslang-tools xwayland
 
       - name: Build ztmetro .deb
-        run: OUT_DIR="${{ github.workspace }}/dist" ./scripts/build-ztmetro.sh
+        run: OUT_DIR="$GITHUB_WORKSPACE/dist" ./scripts/build-ztmetro.sh
 
       - name: Upload ztmetro .deb
         uses: actions/upload-artifact@v4
         with:
           name: ztmetro-${{ inputs.arch || 'arm64' }}
           path: dist/*.deb
+          if-no-files-found: error
 
   build-penumbra-env:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'penumbra-env' }}
@@ -136,13 +138,14 @@ jobs:
             libsqlite3-dev libssl-dev zlib1g-dev
 
       - name: Build penumbra-env .deb
-        run: OUT_DIR="${{ github.workspace }}/dist" ./scripts/build-penumbra.sh
+        run: OUT_DIR="$GITHUB_WORKSPACE/dist" ./scripts/build-penumbra.sh
 
       - name: Upload penumbra-env .deb
         uses: actions/upload-artifact@v4
         with:
           name: penumbra-env-${{ inputs.arch || 'arm64' }}
           path: dist/*.deb
+          if-no-files-found: error
 
   build-synshell:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'synshell' }}
@@ -167,13 +170,14 @@ jobs:
             libdbus-1-dev libsqlite3-dev libzstd-dev libssl-dev libfuse3-dev libarchive-dev clang libclang-dev
 
       - name: Build synshell .deb
-        run: OUT_DIR="${{ github.workspace }}/dist" ./scripts/build-synshell.sh
+        run: OUT_DIR="$GITHUB_WORKSPACE/dist" ./scripts/build-synshell.sh
 
       - name: Upload synshell .deb
         uses: actions/upload-artifact@v4
         with:
           name: synshell-${{ inputs.arch || 'arm64' }}
           path: dist/*.deb
+          if-no-files-found: error
 
   build-meowshell:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'meowshell' }}
@@ -191,13 +195,14 @@ jobs:
             ca-certificates git make dpkg-dev
 
       - name: Build meowshell .deb
-        run: OUT_DIR="${{ github.workspace }}/dist" ./scripts/build-meowshell.sh
+        run: OUT_DIR="$GITHUB_WORKSPACE/dist" ./scripts/build-meowshell.sh
 
       - name: Upload meowshell .deb
         uses: actions/upload-artifact@v4
         with:
           name: meowshell-all
           path: dist/*.deb
+          if-no-files-found: error
 
   build-marathon-shell:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'marathon-shell' }}
@@ -224,13 +229,14 @@ jobs:
             libsqlite3-dev libssl-dev
 
       - name: Build marathon-shell .deb
-        run: OUT_DIR="${{ github.workspace }}/dist" ./scripts/build-marathon.sh
+        run: OUT_DIR="$GITHUB_WORKSPACE/dist" ./scripts/build-marathon.sh
 
       - name: Upload marathon-shell .deb
         uses: actions/upload-artifact@v4
         with:
           name: marathon-shell-${{ inputs.arch || 'arm64' }}
           path: dist/*.deb
+          if-no-files-found: error
 
   build-tablet-shell:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'tablet-shell' }}
@@ -253,13 +259,14 @@ jobs:
             wayland-protocols libwayland-dev libxkbcommon-dev
 
       - name: Build tablet-shell .deb
-        run: OUT_DIR="${{ github.workspace }}/dist" ./scripts/build-tablet-shell.sh
+        run: OUT_DIR="$GITHUB_WORKSPACE/dist" ./scripts/build-tablet-shell.sh
 
       - name: Upload tablet-shell .deb
         uses: actions/upload-artifact@v4
         with:
           name: tablet-shell-${{ inputs.arch || 'arm64' }}
           path: dist/*.deb
+          if-no-files-found: error
 
   release:
     if: startsWith(github.ref, 'refs/tags/')
