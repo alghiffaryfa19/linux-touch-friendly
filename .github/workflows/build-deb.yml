@@ -31,11 +31,11 @@ on:
       arch:
         description: "Target architecture"
         required: true
-        default: "amd64"
+        default: "arm64"
         type: choice
         options:
-          - amd64
           - arm64
+          - amd64
   push:
     branches:
       - main
@@ -52,7 +52,7 @@ env:
 jobs:
   build-cheip-shell:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'cheip-shell' }}
-    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.arch == 'amd64' && 'ubuntu-latest' || 'ubuntu-24.04-arm' }}
     container:
       image: debian:${{ inputs.debian_suite || 'trixie' }}
     steps:
@@ -76,12 +76,12 @@ jobs:
       - name: Upload cheip-shell .deb
         uses: actions/upload-artifact@v4
         with:
-          name: cheip-shell-${{ inputs.arch || 'amd64' }}
+          name: cheip-shell-${{ inputs.arch || 'arm64' }}
           path: dist/*.deb
 
   build-ztmetro:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ztmetro' }}
-    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.arch == 'amd64' && 'ubuntu-latest' || 'ubuntu-24.04-arm' }}
     container:
       image: debian:${{ inputs.debian_suite || 'trixie' }}
     steps:
@@ -112,12 +112,12 @@ jobs:
       - name: Upload ztmetro .deb
         uses: actions/upload-artifact@v4
         with:
-          name: ztmetro-${{ inputs.arch || 'amd64' }}
+          name: ztmetro-${{ inputs.arch || 'arm64' }}
           path: dist/*.deb
 
   build-penumbra-env:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'penumbra-env' }}
-    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.arch == 'amd64' && 'ubuntu-latest' || 'ubuntu-24.04-arm' }}
     container:
       image: debian:${{ inputs.debian_suite || 'trixie' }}
     steps:
@@ -141,12 +141,12 @@ jobs:
       - name: Upload penumbra-env .deb
         uses: actions/upload-artifact@v4
         with:
-          name: penumbra-env-${{ inputs.arch || 'amd64' }}
+          name: penumbra-env-${{ inputs.arch || 'arm64' }}
           path: dist/*.deb
 
   build-synshell:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'synshell' }}
-    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.arch == 'amd64' && 'ubuntu-latest' || 'ubuntu-24.04-arm' }}
     container:
       image: debian:${{ inputs.debian_suite || 'trixie' }}
     steps:
@@ -172,7 +172,7 @@ jobs:
       - name: Upload synshell .deb
         uses: actions/upload-artifact@v4
         with:
-          name: synshell-${{ inputs.arch || 'amd64' }}
+          name: synshell-${{ inputs.arch || 'arm64' }}
           path: dist/*.deb
 
   build-meowshell:
@@ -201,7 +201,7 @@ jobs:
 
   build-marathon-shell:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'marathon-shell' }}
-    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.arch == 'amd64' && 'ubuntu-latest' || 'ubuntu-24.04-arm' }}
     container:
       image: debian:${{ inputs.debian_suite || 'trixie' }}
     steps:
@@ -229,12 +229,12 @@ jobs:
       - name: Upload marathon-shell .deb
         uses: actions/upload-artifact@v4
         with:
-          name: marathon-shell-${{ inputs.arch || 'amd64' }}
+          name: marathon-shell-${{ inputs.arch || 'arm64' }}
           path: dist/*.deb
 
   build-tablet-shell:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'tablet-shell' }}
-    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.arch == 'amd64' && 'ubuntu-latest' || 'ubuntu-24.04-arm' }}
     container:
       image: debian:${{ inputs.debian_suite || 'trixie' }}
     steps:
@@ -258,7 +258,7 @@ jobs:
       - name: Upload tablet-shell .deb
         uses: actions/upload-artifact@v4
         with:
-          name: tablet-shell-${{ inputs.arch || 'amd64' }}
+          name: tablet-shell-${{ inputs.arch || 'arm64' }}
           path: dist/*.deb
 
   release:

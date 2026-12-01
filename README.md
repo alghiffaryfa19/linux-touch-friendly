@@ -35,7 +35,7 @@ This repository provides an automated **GitHub Actions builder** to package touc
 3. Configure the inputs:
    - `target`: `all` or a specific package (`cheip-shell`, `ztmetro`, `penumbra-env`, `synshell`, `meowshell`, `marathon-shell`, `tablet-shell`).
    - `debian_suite`: `trixie` (recommended), `forky`, `sid`, or `bookworm`.
-   - `arch`: `amd64` or `arm64`.
+   - `arch`: `arm64` (default) or `amd64`.
 4. Download the generated `.deb` files from the **Artifacts** section once the run completes.
 5. Pushing a version tag (e.g. `v1.0.0`) automatically creates a **GitHub Release** with all `.deb` packages attached.
 
