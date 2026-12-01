@@ -48,7 +48,7 @@ if [[ -d data ]]; then
     done
 fi
 
-DEPENDS="libc6, libstdc++6, libdrm2, libgbm1, libegl1, libgles2, libinput10, libxkbcommon0, libudev1, libseat1, libfontconfig1, libwayland-client0, libwayland-server0"
+DEPENDS="libc6, libstdc++6, libdrm2, libgbm1, libegl1, libgles2, libinput10, libxkbcommon0, libudev1, libseat1, libfontconfig1, libfreetype6, libsqlite3-0, libwayland-client0, libwayland-server0"
 
 create_deb_control \
     "${PKG_DIR}" \

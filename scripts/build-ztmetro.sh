@@ -113,6 +113,9 @@ for libdir in "/usr/local/lib/${MULTIARCH}" "/usr/local/lib"; do
     if compgen -G "${libdir}/libwayland-*.so*" >/dev/null 2>&1; then
         cp -a "${libdir}"/libwayland-*.so* "${PKG_DIR}/usr/local/lib/${MULTIARCH}/"
     fi
+    if compgen -G "${libdir}/libxkbcommon*.so*" >/dev/null 2>&1; then
+        cp -a "${libdir}"/libxkbcommon*.so* "${PKG_DIR}/usr/local/lib/${MULTIARCH}/"
+    fi
 done
 
 DEPENDS="libc6, libwayland-server0, libwayland-client0, libwayland-egl1, libxkbcommon0, libcairo2, libpangocairo-1.0-0, librsvg2-2, libgdk-pixbuf-2.0-0, libpixman-1-0, libdrm2, libegl1, libgles2, libpulse0, libsystemd0, libjson-c5 | libjson-c4"
