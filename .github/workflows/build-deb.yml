@@ -87,13 +87,14 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
-            ca-certificates curl git gcc g++ make meson ninja-build pkg-config dpkg-dev file \
+            ca-certificates curl git gcc g++ make cmake meson ninja-build pkg-config dpkg-dev file \
             wayland-protocols libwayland-dev libxkbcommon-dev libcairo2-dev \
             libpango1.0-dev librsvg2-dev libgdk-pixbuf-2.0-dev libpixman-1-dev \
             libdrm-dev libegl-dev libgles-dev libgbm-dev libinput-dev libudev-dev \
             libseat-dev libdisplay-info-dev libliftoff-dev liblcms2-dev hwdata \
             libpulse-dev libsystemd-dev libpolkit-agent-1-dev libgio-2.0-dev \
             libjson-c-dev libcryptsetup-dev libssl-dev zlib1g-dev \
+            libffi-dev libexpat1-dev libxml2-dev \
             glslang-tools xwayland
 
       - name: Build ztmetro .deb
@@ -145,11 +146,12 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
-            ca-certificates curl git gcc g++ pkg-config dpkg-dev file \
+            ca-certificates curl git gcc g++ cmake pkg-config dpkg-dev file \
             libwayland-dev libxkbcommon-dev libudev-dev libinput-dev \
             libgbm-dev libdrm-dev libegl-dev libgles-dev libseat-dev \
-            libfontconfig1-dev libpam0g-dev libpipewire-0.3-dev \
-            libdbus-1-dev libsqlite3-dev clang
+            libfontconfig1-dev libfreetype-dev libpixman-1-dev \
+            libpam0g-dev libpipewire-0.3-dev libspa-0.2-dev libasound2-dev \
+            libdbus-1-dev libsqlite3-dev libzstd-dev libssl-dev clang libclang-dev
 
       - name: Build synshell .deb
         run: OUT_DIR="${{ github.workspace }}/dist" ./scripts/build-synshell.sh

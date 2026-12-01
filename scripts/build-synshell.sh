@@ -52,7 +52,7 @@ DesktopNames=synshell
 EOF
 fi
 
-DEPENDS="libc6, libstdc++6, libdrm2, libgbm1, libegl1, libgles2, libinput10, libxkbcommon0, libudev1, libseat1, libpam0g, libfontconfig1, libpipewire-0.3-0"
+DEPENDS="libc6, libstdc++6, libdrm2, libgbm1, libegl1, libgles2, libinput10, libxkbcommon0, libudev1, libseat1, libpam0g, libfontconfig1, libfreetype6, libpixman-1-0, libpipewire-0.3-0, libasound2t64 | libasound2"
 
 create_deb_control \
     "${PKG_DIR}" \

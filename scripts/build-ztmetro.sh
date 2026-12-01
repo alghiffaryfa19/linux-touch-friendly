@@ -16,15 +16,34 @@ rm -rf "${WORK_DIR}"
 mkdir -p "${WORK_DIR}"
 git clone --depth 1 --branch "${REPO_BRANCH}" "${REPO_URL}" "${WORK_DIR}/src"
 
-# Ensure wlroots-0.20 is available (build from source if Debian's version is older)
+MULTIARCH=$(dpkg-architecture -qDEB_HOST_MULTIARCH)
+export PKG_CONFIG_PATH="/usr/local/lib/${MULTIARCH}/pkgconfig:/usr/local/lib/pkgconfig:/usr/local/share/pkgconfig:${PKG_CONFIG_PATH:-}"
+export PATH="/usr/local/bin:${PATH}"
+
+# Ensure wayland >= 1.24.0 if wlroots-0.20 is not already installed
 if ! pkg-config --exists wlroots-0.20; then
+    if ! pkg-config --atleast-version=1.24.0 wayland-server; then
+        echo "wayland-server < 1.24.0; building wayland 1.24.0 from source..."
+        git clone --depth 1 --branch 1.24.0 https://gitlab.freedesktop.org/wayland/wayland.git "${WORK_DIR}/wayland"
+        meson setup "${WORK_DIR}/wayland/build" "${WORK_DIR}/wayland" --prefix=/usr/local -Ddocumentation=false -Dtests=false
+        ninja -C "${WORK_DIR}/wayland/build"
+        ninja -C "${WORK_DIR}/wayland/build" install
+
+        echo "Building wayland-protocols from source..."
+        git clone --depth 1 --branch 1.44 https://gitlab.freedesktop.org/wayland/wayland-protocols.git "${WORK_DIR}/wayland-protocols" \
+            || git clone --depth 1 https://gitlab.freedesktop.org/wayland/wayland-protocols.git "${WORK_DIR}/wayland-protocols"
+        meson setup "${WORK_DIR}/wayland-protocols/build" "${WORK_DIR}/wayland-protocols" --prefix=/usr/local -Dtests=false
+        ninja -C "${WORK_DIR}/wayland-protocols/build"
+        ninja -C "${WORK_DIR}/wayland-protocols/build" install
+        ldconfig
+    fi
+
     echo "wlroots-0.20 not found via pkg-config; building wlroots 0.20 from source..."
     git clone --depth 1 --branch 0.20 https://gitlab.freedesktop.org/wlroots/wlroots.git "${WORK_DIR}/wlroots" \
         || git clone --depth 1 https://gitlab.freedesktop.org/wlroots/wlroots.git "${WORK_DIR}/wlroots"
-    meson setup "${WORK_DIR}/wlroots/build" "${WORK_DIR}/wlroots" --prefix=/usr/local -Dexamples=false
+    meson setup "${WORK_DIR}/wlroots/build" "${WORK_DIR}/wlroots" --prefix=/usr/local --wrap-mode=default -Dexamples=false
     ninja -C "${WORK_DIR}/wlroots/build"
     ninja -C "${WORK_DIR}/wlroots/build" install
-    export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:/usr/local/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/pkgconfig:${PKG_CONFIG_PATH:-}"
     ldconfig
 fi
 
@@ -85,6 +104,17 @@ fi
 [[ -f os/overlay/usr/local/bin/ztos-bt-state ]] && \
     install -Dm755 os/overlay/usr/local/bin/ztos-bt-state "${PKG_DIR}/usr/local/bin/ztos-bt-state"
 
+# Bundle locally built wlroots-0.20 / wayland libs if present in /usr/local
+mkdir -p "${PKG_DIR}/usr/local/lib/${MULTIARCH}"
+for libdir in "/usr/local/lib/${MULTIARCH}" "/usr/local/lib"; do
+    if compgen -G "${libdir}/libwlroots-0.20.so*" >/dev/null 2>&1; then
+        cp -a "${libdir}"/libwlroots-0.20.so* "${PKG_DIR}/usr/local/lib/${MULTIARCH}/"
+    fi
+    if compgen -G "${libdir}/libwayland-*.so*" >/dev/null 2>&1; then
+        cp -a "${libdir}"/libwayland-*.so* "${PKG_DIR}/usr/local/lib/${MULTIARCH}/"
+    fi
+done
+
 DEPENDS="libc6, libwayland-server0, libwayland-client0, libwayland-egl1, libxkbcommon0, libcairo2, libpangocairo-1.0-0, librsvg2-2, libgdk-pixbuf-2.0-0, libpixman-1-0, libdrm2, libegl1, libgles2, libpulse0, libsystemd0, libjson-c5 | libjson-c4"
 
 create_deb_control \
@@ -96,5 +126,12 @@ create_deb_control \
     "${DEPENDS}" \
     "ztOS ztMETRO Wayland shell (Windows Phone 8.1 look) and supporting apps" \
     "https://github.com/Zerone-Laboratories/ztOS"
+
+cat > "${PKG_DIR}/DEBIAN/postinst" <<'EOF'
+#!/bin/sh
+set -e
+ldconfig
+EOF
+chmod 0755 "${PKG_DIR}/DEBIAN/postinst"
 
 finalize_deb "${PKG_DIR}" "${OUT_DIR}" "ztmetro" "${FULL_VERSION}" "${ARCH}"
