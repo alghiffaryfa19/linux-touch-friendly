@@ -50,7 +50,7 @@ if ! pkg-config --exists wlroots-0.20; then
     echo "wlroots-0.20 not found via pkg-config; building wlroots 0.20 from source..."
     git clone --depth 1 --branch 0.20 https://gitlab.freedesktop.org/wlroots/wlroots.git "${WORK_DIR}/wlroots" \
         || git clone --depth 1 https://gitlab.freedesktop.org/wlroots/wlroots.git "${WORK_DIR}/wlroots"
-    meson setup "${WORK_DIR}/wlroots/build" "${WORK_DIR}/wlroots" --prefix=/usr/local --wrap-mode=default -Dexamples=false
+    meson setup "${WORK_DIR}/wlroots/build" "${WORK_DIR}/wlroots" --prefix=/usr/local --wrap-mode=default -Dbuildtype=release -Dwerror=false -Dexamples=false
     ninja -C "${WORK_DIR}/wlroots/build"
     ninja -C "${WORK_DIR}/wlroots/build" install
     ldconfig
@@ -127,6 +127,9 @@ for libdir in "/usr/local/lib/${MULTIARCH}" "/usr/local/lib"; do
     fi
     if compgen -G "${libdir}/libpixman-1.so*" >/dev/null 2>&1; then
         cp -a "${libdir}"/libpixman-1.so* "${PKG_DIR}/usr/local/lib/${MULTIARCH}/"
+    fi
+    if compgen -G "${libdir}/libdrm*.so*" >/dev/null 2>&1; then
+        cp -a "${libdir}"/libdrm*.so* "${PKG_DIR}/usr/local/lib/${MULTIARCH}/"
     fi
 done
 

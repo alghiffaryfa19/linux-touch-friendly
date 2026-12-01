@@ -90,7 +90,10 @@ jobs:
           apt-get install -y --no-install-recommends \
             ca-certificates curl git gcc g++ make cmake meson ninja-build pkg-config dpkg-dev file \
             bison flex \
-            wayland-protocols libwayland-dev libxkbcommon-dev libcairo2-dev \
+            wayland-protocols libwayland-dev libxkbcommon-dev libxcb-xkb-dev \
+            libx11-xcb-dev libxcb-composite0-dev libxcb-ewmh-dev libxcb-icccm4-dev \
+            libxcb-res0-dev libxcb-errors-dev libxcb-render-util0-dev libxcb-xinput-dev \
+            libcairo2-dev \
             libpango1.0-dev librsvg2-dev libgdk-pixbuf-2.0-dev libpixman-1-dev \
             libdrm-dev libegl-dev libgles-dev libgbm-dev libinput-dev libudev-dev \
             libseat-dev libdisplay-info-dev libliftoff-dev liblcms2-dev hwdata \

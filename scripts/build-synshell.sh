@@ -22,7 +22,7 @@ GIT_SHA=$(git rev-parse --short HEAD)
 FULL_VERSION="${PKG_VERSION}+git${GIT_SHA}"
 ARCH=$(detect_deb_arch)
 
-cargo build --workspace --release
+RUSTC_BOOTSTRAP=1 cargo build --workspace --release
 
 PKG_DIR="${WORK_DIR}/pkg"
 mkdir -p "${PKG_DIR}/usr/bin" \
