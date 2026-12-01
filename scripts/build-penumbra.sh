@@ -26,16 +26,29 @@ cargo build --workspace --exclude penumbra-comp --release
 cargo build -p penumbra-comp --features native-drm --release
 
 PKG_DIR="${WORK_DIR}/pkg"
-mkdir -p "${PKG_DIR}/usr/bin" \
+mkdir -p "${PKG_DIR}/usr/local/bin" \
          "${PKG_DIR}/usr/share/applications" \
          "${PKG_DIR}/usr/share/wayland-sessions" \
-         "${PKG_DIR}/usr/share/icons/hicolor/scalable/apps"
+         "${PKG_DIR}/usr/share/icons/hicolor/scalable/apps" \
+         "${PKG_DIR}/usr/share/penumbra/assets"
 
 while IFS= read -r -d '' bin; do
     if file "${bin}" | grep -q "ELF"; then
-        install -Dm755 "${bin}" "${PKG_DIR}/usr/bin/$(basename "${bin}")"
+        install -Dm755 "${bin}" "${PKG_DIR}/usr/local/bin/$(basename "${bin}")"
     fi
 done < <(find target/release -maxdepth 1 -type f -executable -print0)
+
+for sess in penumbra-session penumbra-nested-session penumbra-native-session; do
+    [[ -f "scripts/${sess}" ]] && install -Dm755 "scripts/${sess}" "${PKG_DIR}/usr/local/bin/${sess}"
+done
+
+if [[ -d assets ]]; then
+    cp -a assets/. "${PKG_DIR}/usr/share/penumbra/assets/"
+    if [[ -d assets/sounds/penumbra ]]; then
+        mkdir -p "${PKG_DIR}/usr/share/sounds/penumbra"
+        cp -a assets/sounds/penumbra/. "${PKG_DIR}/usr/share/sounds/penumbra/"
+    fi
+fi
 
 if [[ -d data ]]; then
     [[ -f data/penumbra.desktop ]] && install -Dm644 data/penumbra.desktop "${PKG_DIR}/usr/share/wayland-sessions/penumbra.desktop"

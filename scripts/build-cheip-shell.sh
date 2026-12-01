@@ -39,12 +39,22 @@ PKG_DIR="${WORK_DIR}/pkg"
 mkdir -p "${PKG_DIR}/usr/bin" \
          "${PKG_DIR}/usr/libexec/cheip" \
          "${PKG_DIR}/usr/share/cheip/www" \
+         "${PKG_DIR}/usr/share/wayland-sessions" \
          "${PKG_DIR}/usr/share/plymouth/themes/cheip" \
          "${PKG_DIR}/usr/lib/udev/rules.d" \
          "${PKG_DIR}/etc/NetworkManager/conf.d" \
          "${PKG_DIR}/etc/sysctl.d"
 
 install -Dm755 shell/target/release/cheip-shell "${PKG_DIR}/usr/bin/cheip-shell"
+
+cat > "${PKG_DIR}/usr/share/wayland-sessions/cheip.desktop" <<'EOF'
+[Desktop Entry]
+Name=Cheip OS
+Comment=Cheip OS touch-friendly mobile shell
+Exec=/usr/bin/cheip-shell
+Type=Application
+DesktopNames=cheip
+EOF
 
 if [[ -f tools/gpuflip/cheip-gpuflip ]]; then
     install -Dm755 tools/gpuflip/cheip-gpuflip "${PKG_DIR}/usr/libexec/cheip/cheip-gpuflip"

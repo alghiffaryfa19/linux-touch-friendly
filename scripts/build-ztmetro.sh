@@ -133,6 +133,12 @@ for libdir in "/usr/local/lib/${MULTIARCH}" "/usr/local/lib"; do
     fi
 done
 
+mkdir -p "${PKG_DIR}/etc/ld.so.conf.d"
+cat > "${PKG_DIR}/etc/ld.so.conf.d/ztmetro.conf" <<EOF
+/usr/local/lib/${MULTIARCH}
+/usr/local/lib
+EOF
+
 DEPENDS="libc6, libwayland-server0, libwayland-client0, libwayland-egl1, libxkbcommon0, libcairo2, libpangocairo-1.0-0, librsvg2-2, libgdk-pixbuf-2.0-0, libpixman-1-0, libdrm2, libegl1, libgles2, libpulse0, libsystemd0, libjson-c5 | libjson-c4"
 
 create_deb_control \
