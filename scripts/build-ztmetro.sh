@@ -38,6 +38,15 @@ if ! pkg-config --exists wlroots-0.20; then
         ldconfig
     fi
 
+    if ! pkg-config --atleast-version=0.46.0 pixman-1; then
+        echo "pixman-1 < 0.46.0; building pixman-0.46.4 from source..."
+        git clone --depth 1 --branch pixman-0.46.4 https://gitlab.freedesktop.org/pixman/pixman.git "${WORK_DIR}/pixman"
+        meson setup "${WORK_DIR}/pixman/build" "${WORK_DIR}/pixman" --prefix=/usr/local -Dtests=disabled -Ddemos=disabled
+        ninja -C "${WORK_DIR}/pixman/build"
+        ninja -C "${WORK_DIR}/pixman/build" install
+        ldconfig
+    fi
+
     echo "wlroots-0.20 not found via pkg-config; building wlroots 0.20 from source..."
     git clone --depth 1 --branch 0.20 https://gitlab.freedesktop.org/wlroots/wlroots.git "${WORK_DIR}/wlroots" \
         || git clone --depth 1 https://gitlab.freedesktop.org/wlroots/wlroots.git "${WORK_DIR}/wlroots"
@@ -115,6 +124,9 @@ for libdir in "/usr/local/lib/${MULTIARCH}" "/usr/local/lib"; do
     fi
     if compgen -G "${libdir}/libxkbcommon*.so*" >/dev/null 2>&1; then
         cp -a "${libdir}"/libxkbcommon*.so* "${PKG_DIR}/usr/local/lib/${MULTIARCH}/"
+    fi
+    if compgen -G "${libdir}/libpixman-1.so*" >/dev/null 2>&1; then
+        cp -a "${libdir}"/libpixman-1.so* "${PKG_DIR}/usr/local/lib/${MULTIARCH}/"
     fi
 done
 
