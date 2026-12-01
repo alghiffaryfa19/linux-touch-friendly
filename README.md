@@ -11,6 +11,7 @@ This repository provides an automated **GitHub Actions builder** to package touc
 | **Penumbra Environment (`penumbra-env`)** | <img src="https://raw.githubusercontent.com/penumbra-mobile/penumbra-env/main/assets/screenshots/homescreen.png" width="140" alt="Penumbra"> | Convergent Material 3 Expressive desktop environment and shell for phones, tablets, and laptops (mobile shell, desktop convergence shell, greeter, virtual keyboard, and native apps). | **Both** *(Phone, Tablet & Desktop Convergence)* | Rust, Smithay (Wayland compositor), Slint (`1.19`) | [penumbra-mobile/penumbra-env](https://github.com/penumbra-mobile/penumbra-env) | `MIT OR Apache-2.0` |
 | **synshell** | <img src="https://raw.githubusercontent.com/VitaminDB/synshell/master/docs/screenshots/desktop.png" width="220" alt="synshell"> | Multi-form-factor Wayland desktop environment and shell (desktop, phone, and game mode) with compositor, panels, dock, launcher, on-screen keyboard, and 30+ integrated apps. | **Both** *(Desktop/Tablet & `synmobile-shell` for Phone)* | Rust, Smithay (`0.7`), `syngui` (custom retained-mode GUI framework) | [VitaminDB/synshell](https://github.com/VitaminDB/synshell) | `GPL-3.0-only` *(commercial license also available)* |
 | **MeowShell (`MeowShell_Mobile`)** | *Not available in repo* | Android-like mobile shell layer on top of KDE Plasma/KWin (launcher, app drawer, status bar + quick settings shade, touch navigation gestures, and hardware key daemon). | **Phone** | Python, PySide6, QML, Kirigami, `layer-shell-qt`, KWin (`kwin_wayland`) | [MeowArch-open/MeowShell_Mobile](https://github.com/MeowArch-open/MeowShell_Mobile) | `GPL-3.0-or-later` |
+| **Marathon Shell** | <img src="https://raw.githubusercontent.com/patrickjquinn/Marathon-Shell/main/screenshots/screen0.png" width="160" alt="Marathon Shell"> | Qt 6/QML Wayland compositor and mobile shell with first-party apps (Hub, task switcher, quick settings, lock screen, sandboxed app runner, and Deckard Android app integration). | **Phone** | C++ (Qt 6 / `QtWaylandCompositor`), QML (`Keel Silica`), Rust (`crates/`) | [patrickjquinn/Marathon-Shell](https://github.com/patrickjquinn/Marathon-Shell) | `Apache-2.0` |
 
 ## Repository Structure
 
@@ -21,6 +22,7 @@ This repository provides an automated **GitHub Actions builder** to package touc
 - [`scripts/build-penumbra.sh`](scripts/build-penumbra.sh) — Builder for the `penumbra-env` workspace and `penumbra-comp`.
 - [`scripts/build-synshell.sh`](scripts/build-synshell.sh) — Builder for the `synshell` workspace and assets.
 - [`scripts/build-meowshell.sh`](scripts/build-meowshell.sh) — Builder for `meowshell` (`Architecture: all`).
+- [`scripts/build-marathon.sh`](scripts/build-marathon.sh) — Builder for `marathon-shell` (CMake/Qt6 + Rust crates).
 
 ## Usage
 
@@ -29,7 +31,7 @@ This repository provides an automated **GitHub Actions builder** to package touc
 1. Open the **Actions** tab in your GitHub repository.
 2. Select the **Build Debian Packages (.deb)** workflow and click **Run workflow**.
 3. Configure the inputs:
-   - `target`: `all` or a specific package (`cheip-shell`, `ztmetro`, `penumbra-env`, `synshell`, `meowshell`).
+   - `target`: `all` or a specific package (`cheip-shell`, `ztmetro`, `penumbra-env`, `synshell`, `meowshell`, `marathon-shell`).
    - `debian_suite`: `trixie` (recommended), `bookworm`, or `sid`.
    - `arch`: `amd64` or `arm64`.
 4. Download the generated `.deb` files from the **Artifacts** section once the run completes.
@@ -45,6 +47,7 @@ Ensure the required build dependencies are installed, then run the desired build
 ./scripts/build-penumbra.sh
 ./scripts/build-synshell.sh
 ./scripts/build-meowshell.sh
+./scripts/build-marathon.sh
 ```
 
 The resulting `.deb` packages will be saved in the `dist/` directory.

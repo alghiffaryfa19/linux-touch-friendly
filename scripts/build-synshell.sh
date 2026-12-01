@@ -17,6 +17,14 @@ git clone --depth 1 --branch "${REPO_BRANCH}" "${REPO_URL}" "${WORK_DIR}/src"
 cd "${WORK_DIR}/src"
 ensure_rust_toolchain
 
+# FFmpeg < 8.0 (e.g. Debian Trixie's FFmpeg 7.1, libswscale 8.x) defines SWS_POINT
+# as a macro (ffi::SWS_POINT) rather than enum ffi::SwsFlags::SWS_POINT.
+SWSCALE_VER=$(pkg-config --modversion libswscale 2>/dev/null || echo "0")
+if [[ "${SWSCALE_VER%%.*}" -lt 9 ]]; then
+    echo "Detected libswscale ${SWSCALE_VER} (FFmpeg < 8); patching ffi::SwsFlags:: -> ffi::"
+    grep -rl 'ffi::SwsFlags::' crates/ | xargs -r sed -i 's/ffi::SwsFlags::/ffi::/g'
+fi
+
 PKG_VERSION=$(grep -m1 '^version' Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')
 GIT_SHA=$(git rev-parse --short HEAD)
 FULL_VERSION="${PKG_VERSION}+git${GIT_SHA}"
