@@ -29,7 +29,10 @@ else
 fi
 
 # 1. Build Debian packages from packages/ using tools/build.sh packages
+# Build shared library packages (libssc, libqmi, libcamera) first so wildos-local.list
+# provides their -dev packages (e.g. libssc-dev for iio-sensor-proxy) on the full pass.
 echo "=== Building wildos-mobile packages (device=${WILDOS_DEVICE}, arch=${ARCH}) ==="
+WILDOS_IN_CONTAINER=1 WILDOS_JOBS="$(nproc)" ./tools/build.sh -d "${WILDOS_DEVICE}" packages -- libssc libqmi libcamera
 WILDOS_IN_CONTAINER=1 WILDOS_JOBS="$(nproc)" ./tools/build.sh -d "${WILDOS_DEVICE}" packages
 
 if compgen -G "build/debs/${ARCH}/*.deb" >/dev/null 2>&1; then
