@@ -17,6 +17,7 @@ on:
           - meowshell
           - marathon-shell
           - tablet-shell
+          - wildos
       debian_suite:
         description: "Target Debian suite"
         required: true
@@ -268,6 +269,34 @@ jobs:
           path: dist/*.deb
           if-no-files-found: error
 
+  build-wildos:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'wildos' }}
+    runs-on: ${{ inputs.arch == 'amd64' && 'ubuntu-latest' || 'ubuntu-24.04-arm' }}
+    container:
+      image: debian:${{ inputs.debian_suite || 'trixie' }}
+    steps:
+      - name: Checkout builder repo
+        uses: actions/checkout@v4
+
+      - name: Install Debian build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates curl git gcc g++ cmake ninja-build meson pkg-config \
+            debhelper devscripts dpkg-dev file python3 \
+            qt6-base-dev qt6-declarative-dev qt6-wayland-dev qt6-tools-dev \
+            libssl-dev rauc
+
+      - name: Build wildos-mobile packages & apps .deb
+        run: OUT_DIR="$GITHUB_WORKSPACE/dist" ./scripts/build-wildos.sh
+
+      - name: Upload wildos-mobile .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: wildos-${{ inputs.arch || 'arm64' }}
+          path: dist/*.deb
+          if-no-files-found: error
+
   release:
     if: startsWith(github.ref, 'refs/tags/')
     needs:
@@ -278,6 +307,7 @@ jobs:
       - build-meowshell
       - build-marathon-shell
       - build-tablet-shell
+      - build-wildos
     runs-on: ubuntu-latest
     steps:
       - name: Download all .deb artifacts
