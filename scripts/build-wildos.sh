@@ -9,17 +9,18 @@ REPO_URL="${WILDOS_REPO_URL:-https://github.com/wildorigins/wildos-mobile.git}"
 REPO_BRANCH="${WILDOS_REPO_BRANCH:-main}"
 WORK_DIR="${WORK_DIR:-/tmp/build-wildos}"
 OUT_DIR="${OUT_DIR:-${PWD}/dist}"
+WILDOS_MODE="${WILDOS_MODE:-all}"
+TARGET_ARCH="${TARGET_ARCH:-$(detect_deb_arch)}"
 
 rm -rf "${WORK_DIR}"
 mkdir -p "${WORK_DIR}" "${OUT_DIR}"
 git clone --depth 1 --branch "${REPO_BRANCH}" "${REPO_URL}" "${WORK_DIR}/src"
 
 cd "${WORK_DIR}/src"
-ensure_rust_toolchain
 
 GIT_SHA=$(git rev-parse --short HEAD)
 FULL_VERSION="0.1.0+git${GIT_SHA}"
-ARCH=$(detect_deb_arch)
+ARCH="${TARGET_ARCH}"
 MULTIARCH=$(dpkg-architecture -qDEB_HOST_MULTIARCH)
 
 if [[ "${ARCH}" == "arm64" ]]; then
@@ -28,20 +29,24 @@ else
     WILDOS_DEVICE="${WILDOS_DEVICE:-qemu-x86}"
 fi
 
-# 1. Build Debian packages from packages/ using tools/build.sh packages
-# Build shared library packages (libssc, libqmi, libcamera) first so wildos-local.list
-# provides their -dev packages (e.g. libssc-dev for iio-sensor-proxy) on the full pass.
-echo "=== Building wildos-mobile packages (device=${WILDOS_DEVICE}, arch=${ARCH}) ==="
-WILDOS_IN_CONTAINER=1 WILDOS_JOBS="$(nproc)" ./tools/build.sh -d "${WILDOS_DEVICE}" packages -- libssc libqmi libcamera
-WILDOS_IN_CONTAINER=1 WILDOS_JOBS="$(nproc)" ./tools/build.sh -d "${WILDOS_DEVICE}" packages
+if [[ "${WILDOS_MODE}" == "all" || "${WILDOS_MODE}" == "packages" ]]; then
+    # 1. Build Debian packages from packages/ using tools/build.sh packages
+    # Build shared library packages (libssc, libqmi, libcamera) first so wildos-local.list
+    # provides their -dev packages (e.g. libssc-dev for iio-sensor-proxy) on the full pass.
+    echo "=== Building wildos-mobile packages (device=${WILDOS_DEVICE}, arch=${ARCH}) ==="
+    WILDOS_IN_CONTAINER=1 WILDOS_JOBS="$(nproc)" ./tools/build.sh -d "${WILDOS_DEVICE}" packages -- libssc libqmi libcamera
+    WILDOS_IN_CONTAINER=1 WILDOS_JOBS="$(nproc)" ./tools/build.sh -d "${WILDOS_DEVICE}" packages
 
-if compgen -G "build/debs/${ARCH}/*.deb" >/dev/null 2>&1; then
-    cp -v "build/debs/${ARCH}"/*.deb "${OUT_DIR}/"
-else
-    echo "Warning: no .deb files produced in build/debs/${ARCH}" >&2
+    if compgen -G "build/debs/${ARCH}/*.deb" >/dev/null 2>&1; then
+        cp -v "build/debs/${ARCH}"/*.deb "${OUT_DIR}/"
+    else
+        echo "Warning: no .deb files produced in build/debs/${ARCH}" >&2
+    fi
 fi
 
-# 2. Build first-party apps from apps/ into wildos-apps_<version>_<arch>.deb
+if [[ "${WILDOS_MODE}" == "all" || "${WILDOS_MODE}" == "apps" ]]; then
+    ensure_rust_toolchain
+    # 2. Build first-party apps from apps/ into wildos-apps_<version>_<arch>.deb
 echo "=== Installing app build-depends ==="
 APP_DEPS=()
 for dep_file in apps/*/build-depends; do
@@ -88,4 +93,5 @@ create_deb_control \
     "Wild OS Mobile touch-first applications (Browser, Maps, Chat, Zignal, Reel, Encore, VPN, Terminal, etc.)" \
     "https://github.com/wildorigins/wildos-mobile"
 
-finalize_deb "${PKG_DIR}" "${OUT_DIR}" "wildos-apps" "${FULL_VERSION}" "${ARCH}"
+    finalize_deb "${PKG_DIR}" "${OUT_DIR}" "wildos-apps" "${FULL_VERSION}" "${ARCH}"
+fi
