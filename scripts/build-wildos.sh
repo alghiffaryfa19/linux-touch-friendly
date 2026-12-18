@@ -51,10 +51,11 @@ echo "=== Installing app build-depends ==="
 APP_DEPS=()
 for dep_file in apps/*/build-depends; do
     [[ -f "${dep_file}" ]] || continue
-    while IFS= read -r pkg; do
-        pkg="${pkg%%#*}"
-        pkg="${pkg// /}"
-        [[ -n "${pkg}" ]] && APP_DEPS+=("${pkg}")
+    while IFS= read -r line || [[ -n "${line}" ]]; do
+        line="${line%%#*}"
+        for pkg in ${line}; do
+            APP_DEPS+=("${pkg}")
+        done
     done < "${dep_file}"
 done
 
