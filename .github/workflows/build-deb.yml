@@ -288,7 +288,7 @@ jobs:
             meson ninja-build cmake pkg-config libssl-dev rauc
 
       - name: Build wildos-mobile packages .deb
-        run: WILDOS_MODE=packages TARGET_ARCH="${{ inputs.arch || 'arm64' }}" OUT_DIR="$GITHUB_WORKSPACE/dist" ./scripts/build-wildos.sh
+        run: WILDOS_MODE=packages WILDOS_ARCH="${{ inputs.arch || 'arm64' }}" OUT_DIR="$GITHUB_WORKSPACE/dist" ./scripts/build-wildos.sh
 
       - name: Upload wildos-mobile packages .deb
         uses: actions/upload-artifact@v4
@@ -312,7 +312,7 @@ jobs:
           apt-get install -y --no-install-recommends \
             ca-certificates curl git gcc g++ cmake ninja-build pkg-config \
             dpkg-dev file python3 qt6-base-dev qt6-declarative-dev \
-            qt6-wayland-dev qt6-tools-dev libssl-dev
+            qt6-wayland-dev qt6-tools-dev libxkbcommon-dev libssl-dev
 
       - name: Build wildos-mobile apps .deb
         run: WILDOS_MODE=apps OUT_DIR="$GITHUB_WORKSPACE/dist" ./scripts/build-wildos.sh

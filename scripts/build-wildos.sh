@@ -10,7 +10,7 @@ REPO_BRANCH="${WILDOS_REPO_BRANCH:-main}"
 WORK_DIR="${WORK_DIR:-/tmp/build-wildos}"
 OUT_DIR="${OUT_DIR:-${PWD}/dist}"
 WILDOS_MODE="${WILDOS_MODE:-all}"
-TARGET_ARCH="${TARGET_ARCH:-$(detect_deb_arch)}"
+WILDOS_ARCH="${WILDOS_ARCH:-$(detect_deb_arch)}"
 
 rm -rf "${WORK_DIR}"
 mkdir -p "${WORK_DIR}" "${OUT_DIR}"
@@ -20,7 +20,7 @@ cd "${WORK_DIR}/src"
 
 GIT_SHA=$(git rev-parse --short HEAD)
 FULL_VERSION="0.1.0+git${GIT_SHA}"
-ARCH="${TARGET_ARCH}"
+ARCH="${WILDOS_ARCH}"
 MULTIARCH=$(dpkg-architecture -qDEB_HOST_MULTIARCH)
 
 if [[ "${ARCH}" == "arm64" ]]; then
@@ -67,20 +67,26 @@ fi
 PKG_DIR="${WORK_DIR}/pkg-apps"
 mkdir -p "${PKG_DIR}"
 
-for app_dir in apps/*/; do
-    [[ -f "${app_dir}CMakeLists.txt" ]] || continue
-    app_name="$(basename "${app_dir}")"
-    echo "=== Building Wild OS app: ${app_name} ==="
-    app_build="${WORK_DIR}/build-app-${app_name}"
-    cmake -S "${app_dir}" -B "${app_build}" -G Ninja \
-        -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_INSTALL_PREFIX=/usr \
-        -DBUILD_TESTING=OFF \
-        -DQt6_DIR="/usr/lib/${MULTIARCH}/cmake/Qt6" \
-        -DCMAKE_PREFIX_PATH="/usr/lib/${MULTIARCH}/cmake"
-    cmake --build "${app_build}" -j"$(nproc)"
-    DESTDIR="${PKG_DIR}" cmake --install "${app_build}"
-done
+    export PATH="${HOME}/.cargo/bin:${PATH}"
+    RUSTC_BIN="$(rustup which rustc 2>/dev/null || command -v rustc)"
+    CARGO_BIN="$(rustup which cargo 2>/dev/null || command -v cargo)"
+
+    for app_dir in apps/*/; do
+        [[ -f "${app_dir}CMakeLists.txt" ]] || continue
+        app_name="$(basename "${app_dir}")"
+        echo "=== Building Wild OS app: ${app_name} ==="
+        app_build="${WORK_DIR}/build-app-${app_name}"
+        cmake -S "${app_dir}" -B "${app_build}" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/usr \
+            -DBUILD_TESTING=OFF \
+            -DQt6_DIR="/usr/lib/${MULTIARCH}/cmake/Qt6" \
+            -DCMAKE_PREFIX_PATH="/usr/lib/${MULTIARCH}/cmake" \
+            -DRust_COMPILER="${RUSTC_BIN}" \
+            -DRust_CARGO="${CARGO_BIN}"
+        cmake --build "${app_build}" -j"$(nproc)"
+        DESTDIR="${PKG_DIR}" cmake --install "${app_build}"
+    done
 
 DEPENDS="libc6, libstdc++6, libqt6core6t64 | libqt6core6, libqt6gui6t64 | libqt6gui6, libqt6qml6, libqt6quick6, libqt6quickcontrols2-6, libqt6network6t64 | libqt6network6, libqt6sql6"
 
